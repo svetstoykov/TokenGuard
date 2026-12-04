@@ -190,11 +190,18 @@ public static class ServiceCollectionExtensions
 
     private static ConversationContextFactory? GetRegisteredConversationContextFactory(this IServiceCollection services)
     {
-        return services
+        var registration = services
             .Select(static descriptor => descriptor.ImplementationInstance)
             .OfType<FactoryRegistration>()
-            .SingleOrDefault()
-            ?.Factory;
+            .SingleOrDefault();
+
+        if (registration is not null)
+            return registration.Factory;
+
+        return services
+            .LastOrDefault(static descriptor =>
+                descriptor.ServiceType == typeof(IConversationContextFactory) && !descriptor.IsKeyedService)
+            ?.ImplementationInstance as ConversationContextFactory;
     }
 
     /// <summary>

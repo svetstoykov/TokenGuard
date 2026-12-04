@@ -3,6 +3,7 @@ using FluentAssertions;
 using Microsoft.Extensions.Logging;
 using TokenGuard.Core;
 using TokenGuard.Core.Abstractions;
+using TokenGuard.Core.Configuration;
 using TokenGuard.Core.Extensions;
 using TokenGuard.Tests.Diagnostics;
 
@@ -211,6 +212,26 @@ public sealed class ServiceCollectionExtensionsTests
         // Assert — implicit default context is usable
         context.Should().NotBeNull();
         context.History.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void AddConversationContext_NamedOverload_AfterFactoryInstanceRegistered_AddsProfileToThatInstance()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+        services.AddSingleton<IConversationContextFactory>(
+            new ConversationContextFactory(ConversationConfigBuilder.Default()));
+
+        // Act
+        services.AddConversationContext("large", cfg => cfg.WithMaxTokens(200_000));
+
+        using var provider = services.BuildServiceProvider();
+        var factory = provider.GetRequiredService<IConversationContextFactory>();
+
+        using var context = factory.Create("large");
+
+        // Assert
+        context.Should().NotBeNull();
     }
 
     [Fact]
