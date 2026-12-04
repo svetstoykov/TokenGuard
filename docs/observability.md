@@ -14,8 +14,8 @@ TokenGuard writes only to these standard .NET types. It has no sink, exporter, o
 ### With dependency injection
 
 Register logging and call `AddConversationContext`. Contexts created by the resolved `IConversationContextFactory` log
-through the container's `ILoggerFactory` without further setup. Resolve `IConversationContextFactory` from the container;
-the concrete `ConversationContextFactory` registered beside it does not take the container's logger factory.
+through the container's `ILoggerFactory` without further setup. The container registers `IConversationContextFactory`
+only; inject the interface. `ConversationContextFactory` is for construction without dependency injection, shown below.
 
 ```csharp
 services.AddLogging();
