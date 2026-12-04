@@ -521,7 +521,7 @@ public sealed class ConversationContext : IConversationContext
             var conversationId = this._diagnostics.ConversationId;
             var contextName = this._diagnostics.ContextName;
 
-            using var activity = TokenGuardTelemetry.ActivitySource.StartActivity(TokenGuardTelemetry.PrepareActivityName);
+            using var activity = TokenGuardTelemetry.ActivitySource.StartActivity(TokenGuardDiagnostics.PrepareActivityName);
             activity?.SetTag(TokenGuardTelemetry.ConversationIdTag, conversationId)
                 .SetTag(TokenGuardTelemetry.ContextNameTag, contextName)
                 .SetTag(TokenGuardTelemetry.TurnTag, this._currentTurn)
@@ -612,7 +612,7 @@ public sealed class ConversationContext : IConversationContext
                     this._logger, conversationId, contextName, this._currentTurn, emergencyMessagesDropped, preparedTotal, estimatedFinalTokens);
                 TokenGuardTelemetry.EmergencyTruncations.Add(1, this._diagnostics.ContextNameTag);
                 activity?.AddEvent(new ActivityEvent(
-                    TokenGuardTelemetry.EmergencyTruncationEventName,
+                    TokenGuardDiagnostics.EmergencyTruncationEventName,
                     tags: new ActivityTagsCollection { { TokenGuardTelemetry.MessagesDroppedTag, emergencyMessagesDropped } }));
             }
 
@@ -766,7 +766,7 @@ public sealed class ConversationContext : IConversationContext
     {
         using var scope = ConversationContextLog.BeginCompactionScope(
             this._logger, this._diagnostics.ConversationId, this._diagnostics.ContextName, this._currentTurn);
-        using var activity = TokenGuardTelemetry.ActivitySource.StartActivity(TokenGuardTelemetry.CompactActivityName);
+        using var activity = TokenGuardTelemetry.ActivitySource.StartActivity(TokenGuardDiagnostics.CompactActivityName);
 
         var timeStrategy = TokenGuardTelemetry.CompactionDuration.Enabled;
         var startTimestamp = timeStrategy ? Stopwatch.GetTimestamp() : 0;

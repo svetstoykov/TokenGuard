@@ -197,7 +197,7 @@ public sealed class SummarizerInvokerTests
         var summarizer = new RespondingSummarizer(_ =>
             new SummarizerResponse(string.Empty, finishReason) { OutputTokens = 20, ReasoningTokens = 19 });
         var invoker = CreateInvoker(summarizer);
-        using var activity = TokenGuardTelemetry.ActivitySource.StartActivity(TokenGuardTelemetry.SummarizeActivityName);
+        using var activity = TokenGuardTelemetry.ActivitySource.StartActivity(TokenGuardDiagnostics.SummarizeActivityName);
 
         // Act
         var act = () => invoker.SummarizeAsync(CreateMessages(), targetTokens: 40, requestTokenBudget: 10_000);

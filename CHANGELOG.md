@@ -11,6 +11,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Breaking: `IConversationContext.ConversationId` returns the context's conversation ID, the value its log records and
   the `tokenguard.conversation.id` tag of its `tokenguard.prepare` activity carry. It is available as soon as the context
   is created and stays the same for its life. Other implementers of `IConversationContext` must add the property.
+- `TokenGuardDiagnostics` publishes the activity, event, and instrument names as constants, so subscribers and filters
+  use a compiler-checked name instead of a copied string: `PrepareActivityName`, `CompactActivityName`, `SummarizeActivityName`,
+  `EmergencyTruncationEventName`, `PrepareCountInstrumentName`, `PrepareDurationInstrumentName`,
+  `CompactionDurationInstrumentName`, `SummarizationDurationInstrumentName`, `TokenCountingDurationInstrumentName`,
+  `ContextTokensInstrumentName`, `CompactionTokensReclaimedInstrumentName`, `CompactionMessagesInstrumentName`,
+  `SummarizationFailuresInstrumentName`, `EmergencyTruncationCountInstrumentName`, `ToolResultTruncatedInstrumentName`,
+  `EstimateErrorRatioInstrumentName`, and `HealthSignalsInstrumentName`. These names are stable; their values are the
+  names TokenGuard already emits.
 
 ## [1.3.0] - 2026-10-21
 
