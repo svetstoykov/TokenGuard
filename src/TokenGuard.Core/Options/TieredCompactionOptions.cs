@@ -18,7 +18,7 @@ namespace TokenGuard.Core.Options;
 /// <c>Default</c> configuration. This preserves consistency between standalone and tiered usage.
 /// </para>
 /// </remarks>
-public readonly record struct TieredCompactionOptions
+internal readonly record struct TieredCompactionOptions
 {
     /// <summary>
     /// Initializes a <see cref="TieredCompactionOptions"/> value that uses each embedded strategy's default options.

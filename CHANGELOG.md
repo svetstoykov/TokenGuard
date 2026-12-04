@@ -20,6 +20,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `EstimateErrorRatioInstrumentName`, and `HealthSignalsInstrumentName`. These names are stable; their values are the
   names TokenGuard already emits.
 
+### Changed
+- Breaking: `ConversationContext` and `TieredCompactionOptions` are internal. Use `IConversationContext`, obtained from
+  `IConversationContextFactory.Create()`, wherever code named `ConversationContext`. No public member took or returned
+  `TieredCompactionOptions`.
+
 ## [1.3.0] - 2026-10-21
 
 Released packages: `TokenGuard.Core`, `TokenGuard.Extensions.OpenAI`, `TokenGuard.Extensions.Anthropic`, and

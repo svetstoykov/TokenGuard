@@ -8,7 +8,7 @@ namespace TokenGuard.Core.Abstractions;
 /// <remarks>
 /// <para>
 /// Implement <see cref="ITokenCounter"/> when message cost must be estimated with provider-specific rules instead of
-/// the library defaults. The same counter instance is used by <see cref="ConversationContext"/> while recording
+/// the library defaults. The same counter instance is used by <see cref="IConversationContext"/> while recording
 /// messages and by <see cref="ICompactionStrategy"/> implementations while deciding which messages fit within a
 /// <see cref="ContextBudget"/>.
 /// </para>

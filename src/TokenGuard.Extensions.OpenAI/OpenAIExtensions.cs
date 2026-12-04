@@ -13,14 +13,14 @@ namespace TokenGuard.Extensions.OpenAI;
 /// <list type="bullet">
 ///   <item>Outbound — <see cref="ForOpenAI"/> converts <see cref="ContextMessage"/> instances to OpenAI chat messages before sending.</item>
 ///   <item>Inbound — <see cref="ResponseSegments"/>, <see cref="TextSegments"/>, and <see cref="ToolUseSegments"/> extract content
-///   from a <see cref="ChatCompletion"/> to pass back into <c>ConversationContext.RecordModelResponse</c>.</item>
+///   from a <see cref="ChatCompletion"/> to pass back into <c>IConversationContext.RecordModelResponse</c>.</item>
 /// </list>
 /// </remarks>
 public static class OpenAIExtensions
 {
     /// <summary>
     /// Converts TokenGuard messages into OpenAI chat messages, preserving order and content.
-    /// Call this on the result of <c>ConversationContext.PrepareAsync()</c> immediately before sending to the OpenAI client.
+    /// Call this on the result of <c>IConversationContext.PrepareAsync()</c> immediately before sending to the OpenAI client.
     /// </summary>
     /// <remarks>
     /// Every text segment becomes its own content part, in order. The result has one message per input message, except
@@ -113,7 +113,7 @@ public static class OpenAIExtensions
 
     /// <summary>
     /// Extracts all content segments from a <see cref="ChatCompletion"/> — both text and tool call requests.
-    /// This is the value to pass to <c>ConversationContext.RecordModelResponse</c> in the typical agent loop.
+    /// This is the value to pass to <c>IConversationContext.RecordModelResponse</c> in the typical agent loop.
     /// </summary>
     /// <param name="response">The OpenAI chat completion response.</param>
     /// <returns>
@@ -171,7 +171,7 @@ public static class OpenAIExtensions
 
     /// <summary>
     /// Extracts the provider-reported input token count from a <see cref="ChatCompletion"/>.
-    /// Pass this as the second argument to <c>ConversationContext.RecordModelResponse</c> to enable
+    /// Pass this as the second argument to <c>IConversationContext.RecordModelResponse</c> to enable
     /// anchor-based token estimation correction.
     /// </summary>
     /// <param name="response">The OpenAI chat completion response.</param>
