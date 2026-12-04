@@ -18,7 +18,7 @@
     <RepositoryUrl>https://github.com/svetstoykov/TokenGuard</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
-    <PackageReleaseNotes>Requires TokenGuard.Core 2.0.0 or later, and Anthropic 12.53.0 or later. This package's own API is unchanged; its breaking changes come from TokenGuard.Core 2.0.0.
+    <PackageReleaseNotes>Requires TokenGuard.Core 2.0.0 or later, and Anthropic 12.60.0 or later. This package's own API is unchanged; its breaking changes come from TokenGuard.Core 2.0.0.
 
 Breaking changes: ConversationContext and TieredCompactionOptions are internal, so code uses IConversationContext from IConversationContextFactory.Create(); AddConversationContext registers only IConversationContextFactory, so inject that interface instead of ConversationContextFactory; IConversationContext adds ConversationId, which other implementers of the interface must add.
 
@@ -30,7 +30,7 @@ Migration steps and full details: https://github.com/svetstoykov/TokenGuard/blob
   </PropertyGroup>
 
     <ItemGroup>
-      <PackageReference Include="Anthropic" Version="12.53.0" />
+      <PackageReference Include="Anthropic" Version="12.60.0" />
     </ItemGroup>
 
   <ItemGroup>

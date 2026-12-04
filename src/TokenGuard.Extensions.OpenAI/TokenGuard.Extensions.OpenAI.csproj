@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <ItemGroup>
-        <PackageReference Include="OpenAI" Version="2.14.0"/>
+        <PackageReference Include="OpenAI" Version="2.15.0"/>
     </ItemGroup>
 
     <ItemGroup>
@@ -26,7 +26,7 @@
         <RepositoryUrl>https://github.com/svetstoykov/TokenGuard</RepositoryUrl>
         <RepositoryType>git</RepositoryType>
         <PublishRepositoryUrl>true</PublishRepositoryUrl>
-        <PackageReleaseNotes>Requires TokenGuard.Core 2.0.0 or later, and OpenAI 2.14.0 or later. This package's own API is unchanged; its breaking changes come from TokenGuard.Core 2.0.0.
+        <PackageReleaseNotes>Requires TokenGuard.Core 2.0.0 or later, and OpenAI 2.15.0 or later. This package's own API is unchanged; its breaking changes come from TokenGuard.Core 2.0.0.
 
 Breaking changes: ConversationContext and TieredCompactionOptions are internal, so code uses IConversationContext from IConversationContextFactory.Create(); AddConversationContext registers only IConversationContextFactory, so inject that interface instead of ConversationContextFactory; IConversationContext adds ConversationId, which other implementers of the interface must add.
 
