@@ -135,20 +135,7 @@ public sealed class ConversationContext : IConversationContext
         this._health = new ConversationHealth(this._logger, diagnostics);
     }
 
-    /// <summary>
-    /// Gets the identifier of this conversation.
-    /// </summary>
-    /// <remarks>
-    /// <para>
-    /// The value is an opaque string, assigned when the context is created and the same for the life of the context, so it
-    /// can be read before the first <see cref="PrepareAsync(CancellationToken)"/> call. Each context gets its own value.
-    /// </para>
-    /// <para>
-    /// It is the same value the context writes as <c>ConversationId</c> in its log records and as the
-    /// <c>tokenguard.conversation.id</c> tag of its <c>tokenguard.prepare</c> activity. Use it to correlate those records
-    /// with your own.
-    /// </para>
-    /// </remarks>
+    /// <inheritdoc />
     public string ConversationId
     {
         get

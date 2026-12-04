@@ -59,6 +59,7 @@ public interface IConversationContext : IDisposable
     /// with your own.
     /// </para>
     /// </remarks>
+    /// <exception cref="ObjectDisposedException">Thrown when the context has been disposed.</exception>
     string ConversationId { get; }
 
     /// <summary>
