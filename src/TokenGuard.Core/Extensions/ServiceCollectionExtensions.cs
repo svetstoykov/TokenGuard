@@ -36,19 +36,22 @@ public static class ServiceCollectionExtensions
 {
     /// <summary>
     /// Registers <see cref="IConversationContextFactory"/> so that services can call
-    /// <see cref="IConversationContextFactory.Create()"/> to obtain <see cref="ConversationContext"/> instances.
+    /// <see cref="IConversationContextFactory.Create()"/> to obtain <see cref="IConversationContext"/> instances.
     /// Uses the library's default configuration.
     /// </summary>
     /// <param name="services">The service collection to update.</param>
     /// <returns>The same <see cref="IServiceCollection"/> instance for fluent chaining.</returns>
     /// <remarks>
     /// Follows the same pattern as <c>AddHttpClient</c>: the method is named after the product
-    /// (<see cref="ConversationContext"/>), while the injected abstraction is the factory
+    /// (<see cref="IConversationContext"/>), while the injected abstraction is the factory
     /// (<see cref="IConversationContextFactory"/>). Registers the factory as a singleton using the
     /// library default profile: 40,000 max tokens, 0.80 compaction, 1.0 emergency truncation as a
     /// last-resort safety net, TokenGuard's built-in heuristic
     /// <see cref="ITokenCounter"/> implementation, and <see cref="Strategies.TieredCompactionStrategy"/>.
-    /// For non-DI scenarios, construct <see cref="ConversationContextFactory"/> directly instead.
+    /// Contexts it creates log through the container's <see cref="ILoggerFactory"/> when one is registered.
+    /// The container does not resolve <see cref="ConversationContextFactory"/>; inject
+    /// <see cref="IConversationContextFactory"/>. For non-DI scenarios, construct
+    /// <see cref="ConversationContextFactory"/> directly instead.
     /// </remarks>
     /// <exception cref="ArgumentNullException">
     /// Thrown when <paramref name="services"/> is <see langword="null"/>.
@@ -71,7 +74,7 @@ public static class ServiceCollectionExtensions
 
     /// <summary>
     /// Registers <see cref="IConversationContextFactory"/> so that services can call
-    /// <see cref="IConversationContextFactory.Create()"/> to obtain <see cref="ConversationContext"/> instances.
+    /// <see cref="IConversationContextFactory.Create()"/> to obtain <see cref="IConversationContext"/> instances.
     /// Uses a custom default configuration supplied via <paramref name="configure"/>.
     /// </summary>
     /// <param name="services">The service collection to update.</param>
@@ -81,8 +84,11 @@ public static class ServiceCollectionExtensions
     /// </param>
     /// <returns>The same <see cref="IServiceCollection"/> instance for fluent chaining.</returns>
     /// <remarks>
-    /// <see cref="IConversationContextFactory"/> is registered once as a singleton. Named profiles can
-    /// be added afterward using
+    /// <see cref="IConversationContextFactory"/> is registered once as a singleton, and contexts it creates
+    /// log through the container's <see cref="ILoggerFactory"/> when one is registered, unless
+    /// <see cref="ConversationConfigBuilder.WithLoggerFactory(ILoggerFactory)"/> names another. The container does
+    /// not resolve <see cref="ConversationContextFactory"/>; inject <see cref="IConversationContextFactory"/>.
+    /// Named profiles can be added afterward using
     /// <see cref="AddConversationContext(IServiceCollection, string, Action{ConversationConfigBuilder})"/>.
     /// </remarks>
     /// <exception cref="ArgumentNullException">
@@ -110,7 +116,7 @@ public static class ServiceCollectionExtensions
     /// <summary>
     /// Adds a named profile to the registered <see cref="IConversationContextFactory"/>, so that
     /// services can call <see cref="IConversationContextFactory.Create(string)"/> with
-    /// <paramref name="name"/> to obtain a configured <see cref="ConversationContext"/> instance.
+    /// <paramref name="name"/> to obtain a configured <see cref="IConversationContext"/> instance.
     /// </summary>
     /// <param name="services">The service collection to update.</param>
     /// <param name="name">
@@ -170,9 +176,9 @@ public static class ServiceCollectionExtensions
 
     private static void RegisterFactory(IServiceCollection services, ConversationContextFactory factory)
     {
-        services.AddSingleton(factory);
+        services.AddSingleton(new FactoryRegistration(factory));
         services.TryAddSingleton<IConversationContextFactory>(static sp =>
-            new ConversationContextFactory(sp.GetRequiredService<ConversationContextFactory>(), sp.GetService<ILoggerFactory>()));
+            new ConversationContextFactory(sp.GetRequiredService<FactoryRegistration>().Factory, sp.GetService<ILoggerFactory>()));
     }
 
     private static ConversationContextFactory GetConversationContextFactory(this IServiceCollection services)
@@ -184,9 +190,24 @@ public static class ServiceCollectionExtensions
 
     private static ConversationContextFactory? GetRegisteredConversationContextFactory(this IServiceCollection services)
     {
-        return services
+        var registration = services
             .Select(static descriptor => descriptor.ImplementationInstance)
-            .OfType<ConversationContextFactory>()
+            .OfType<FactoryRegistration>()
             .SingleOrDefault();
+
+        if (registration is not null)
+            return registration.Factory;
+
+        return services
+            .LastOrDefault(static descriptor =>
+                descriptor.ServiceType == typeof(IConversationContextFactory) && !descriptor.IsKeyedService)
+            ?.ImplementationInstance as ConversationContextFactory;
     }
+
+    /// <summary>
+    /// Holds the configured factory that the registered <see cref="IConversationContextFactory"/> wraps,
+    /// under a type no consumer can resolve.
+    /// </summary>
+    /// <param name="Factory">The factory that holds the default and named configurations.</param>
+    private sealed record FactoryRegistration(ConversationContextFactory Factory);
 }

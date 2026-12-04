@@ -3,6 +3,7 @@ using FluentAssertions;
 using Microsoft.Extensions.Logging;
 using TokenGuard.Core;
 using TokenGuard.Core.Abstractions;
+using TokenGuard.Core.Configuration;
 using TokenGuard.Core.Extensions;
 using TokenGuard.Tests.Diagnostics;
 
@@ -214,6 +215,26 @@ public sealed class ServiceCollectionExtensionsTests
     }
 
     [Fact]
+    public void AddConversationContext_NamedOverload_AfterFactoryInstanceRegistered_AddsProfileToThatInstance()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+        services.AddSingleton<IConversationContextFactory>(
+            new ConversationContextFactory(ConversationConfigBuilder.Default()));
+
+        // Act
+        services.AddConversationContext("large", cfg => cfg.WithMaxTokens(200_000));
+
+        using var provider = services.BuildServiceProvider();
+        var factory = provider.GetRequiredService<IConversationContextFactory>();
+
+        using var context = factory.Create("large");
+
+        // Assert
+        context.Should().NotBeNull();
+    }
+
+    [Fact]
     public void AddConversationContext_WhenContainerHasLoggerFactory_ContextsLogThroughIt()
     {
         // Arrange
@@ -290,22 +311,33 @@ public sealed class ServiceCollectionExtensionsTests
     }
 
     [Fact]
-    public void AddConversationContext_WhenTheConcreteFactoryIsResolved_ContextsDoNotLogThroughTheContainer()
+    public void AddConversationContext_WhenTheConcreteFactoryIsRequested_ContainerResolvesNothing()
     {
         // Arrange
-        var logs = new CapturingLoggerFactory();
         var services = new ServiceCollection();
-        services.AddSingleton<ILoggerFactory>(logs);
         services.AddConversationContext(cfg => cfg.WithMaxTokens(150_000));
+        services.AddConversationContext("large", cfg => cfg.WithMaxTokens(200_000));
 
         using var provider = services.BuildServiceProvider();
-        using var context = provider.GetRequiredService<ConversationContextFactory>().Create();
 
         // Act
-        context.AddUserMessage("hello");
+        var factory = provider.GetService<ConversationContextFactory>();
 
         // Assert
-        context.History.Should().ContainSingle();
-        logs.Records.Should().BeEmpty();
+        factory.Should().BeNull();
+    }
+
+    [Fact]
+    public void AddConversationContext_RegistersNoDescriptorForTheConcreteFactory()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+
+        // Act
+        services.AddConversationContext(cfg => cfg.WithMaxTokens(150_000));
+        services.AddConversationContext("large", cfg => cfg.WithMaxTokens(200_000));
+
+        // Assert
+        services.Should().NotContain(descriptor => descriptor.ServiceType == typeof(ConversationContextFactory));
     }
 }

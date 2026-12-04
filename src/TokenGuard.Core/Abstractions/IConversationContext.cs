@@ -12,9 +12,8 @@ namespace TokenGuard.Core.Abstractions;
 /// <para>
 /// <see cref="IConversationContext"/> is the primary abstraction callers use to advance a conversation
 /// without manually managing token limits, system prompts, tool results, or compaction behaviour.
-/// The concrete implementation is <see cref="ConversationContext"/>, and instances
-/// should be obtained from <see cref="IConversationContextFactory"/> rather than constructed directly
-/// when dependency injection is in use.
+/// Obtain instances from <see cref="IConversationContextFactory.Create()"/>, either injected through dependency
+/// injection or from a <see cref="ConversationContextFactory"/> constructed directly.
 /// </para>
 /// <para>
 /// Messages are recorded as they occur — user input via <see cref="AddUserMessage"/>, model replies

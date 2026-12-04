@@ -105,7 +105,7 @@ public sealed class ConversationContextFactory : IConversationContextFactory
     }
 
     /// <summary>
-    /// Creates a new <see cref="ConversationContext"/> using the default configuration.
+    /// Creates a new <see cref="IConversationContext"/> using the default configuration.
     /// </summary>
     /// <returns>
     /// A fresh, independent context instance. The caller is responsible for disposing it when the
@@ -119,7 +119,7 @@ public sealed class ConversationContextFactory : IConversationContextFactory
     public IConversationContext Create() => this.CreateContext(this._default, ConversationDiagnostics.DefaultContextName);
 
     /// <summary>
-    /// Creates a new <see cref="ConversationContext"/> using a previously registered named configuration.
+    /// Creates a new <see cref="IConversationContext"/> using a previously registered named configuration.
     /// </summary>
     /// <param name="name">
     /// The name used when the configuration was registered via <see cref="AddNamed"/>. Names are

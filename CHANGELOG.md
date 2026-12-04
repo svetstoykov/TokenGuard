@@ -7,10 +7,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-04
+
+Released packages: `TokenGuard.Core`, `TokenGuard.Extensions.OpenAI`, `TokenGuard.Extensions.Anthropic`, and
+`TokenGuard.Extensions.AI`, all at 2.0.0. Each extension depends on `TokenGuard.Core` 2.0.0 or later. Entries starting
+`Breaking:` change the public surface; the migration steps below cover each one.
+
+### Migration from 1.x
+- If you implement `IConversationContext` yourself, add `string ConversationId { get; }`. Return a value that is set when
+  the context is created and stays the same for its life.
+- Replace every use of `ConversationContext` as a type with `IConversationContext`, and get contexts from
+  `IConversationContextFactory.Create()` or `Create(name)`. Remove any reference to `TieredCompactionOptions`; no public
+  member took or returned it.
+- Where a container configured by `AddConversationContext` resolved `ConversationContextFactory`, inject
+  `IConversationContextFactory` instead. Without dependency injection, construct `ConversationContextFactory` directly.
+
 ### Added
 - Breaking: `IConversationContext.ConversationId` returns the context's conversation ID, the value its log records and
   the `tokenguard.conversation.id` tag of its `tokenguard.prepare` activity carry. It is available as soon as the context
   is created and stays the same for its life. Other implementers of `IConversationContext` must add the property.
+- `TokenGuardDiagnostics` publishes the activity, event, and instrument names as constants, so subscribers and filters
+  use a compiler-checked name instead of a copied string: `PrepareActivityName`, `CompactActivityName`, `SummarizeActivityName`,
+  `EmergencyTruncationEventName`, `PrepareCountInstrumentName`, `PrepareDurationInstrumentName`,
+  `CompactionDurationInstrumentName`, `SummarizationDurationInstrumentName`, `TokenCountingDurationInstrumentName`,
+  `ContextTokensInstrumentName`, `CompactionTokensReclaimedInstrumentName`, `CompactionMessagesInstrumentName`,
+  `SummarizationFailuresInstrumentName`, `EmergencyTruncationCountInstrumentName`, `ToolResultTruncatedInstrumentName`,
+  `EstimateErrorRatioInstrumentName`, and `HealthSignalsInstrumentName`. These names are stable; their values are the
+  names TokenGuard already emits.
+
+### Changed
+- Breaking: `ConversationContext` and `TieredCompactionOptions` are internal. Use `IConversationContext`, obtained from
+  `IConversationContextFactory.Create()`, wherever code named `ConversationContext`. No public member took or returned
+  `TieredCompactionOptions`.
+- Breaking: `AddConversationContext` registers only `IConversationContextFactory`. The container no longer resolves
+  `ConversationContextFactory`; inject `IConversationContextFactory`, whose contexts log through the container's
+  `ILoggerFactory`. Construct `ConversationContextFactory` directly only when not using dependency injection.
 
 ## [1.3.0] - 2026-10-21
 
@@ -447,7 +478,8 @@ followed at 1.0.1.
   network error), TokenGuard degrades to sliding-window masking instead of crashing the agent loop and
   reports the captured exception for logging.
 
-[Unreleased]: https://github.com/svetstoykov/TokenGuard/compare/1.3.0...HEAD
+[Unreleased]: https://github.com/svetstoykov/TokenGuard/compare/2.0.0...HEAD
+[2.0.0]: https://github.com/svetstoykov/TokenGuard/releases/tag/2.0.0
 [1.3.0]: https://github.com/svetstoykov/TokenGuard/releases/tag/1.3.0
 [1.2.0]: https://github.com/svetstoykov/TokenGuard/releases/tag/1.2.0
 [1.1.0]: https://github.com/svetstoykov/TokenGuard/releases/tag/1.1.0

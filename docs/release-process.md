@@ -22,7 +22,7 @@ Publish Core first, then the extensions that require it. An extension cannot be 
 version is available on nuget.org. A consumer can use a newer compatible Core without waiting for an extension
 release. A direct reference below an extension's minimum produces a NuGet downgrade warning or error.
 
-For 1.3.0, bump and publish all four packages from one tag, Core first. The version bump and package release notes
+For 2.0.0, bump and publish all four packages from one tag, Core first. The version bump and package release notes
 belong to release preparation. Extensions from 1.2.0 retain their exact Core dependency; packages already published
 on nuget.org are immutable.
 
@@ -47,7 +47,7 @@ No long-lived NuGet API key belongs in GitHub secrets.
 
 ## Prepare Release
 
-1. Update `<Version>` and `<PackageReleaseNotes>` in package project being released. For 1.3.0, update all four package projects together.
+1. Update `<Version>` and `<PackageReleaseNotes>` in package project being released. For 2.0.0, update all four package projects together.
 2. Update `CHANGELOG.md` for package release.
 3. Merge release changes.
 4. Create and push Git tag pointing to exact commit to publish.

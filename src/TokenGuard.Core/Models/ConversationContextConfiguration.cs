@@ -7,8 +7,8 @@ using TokenGuard.Core.Diagnostics;
 namespace TokenGuard.Core.Models;
 
 /// <summary>
-/// An immutable construction recipe for the token counter, the compaction services, and the budget that define the behaviour of a
-/// <see cref="ConversationContext"/>.
+/// An immutable construction recipe for the token counter, the compaction services, and the budget that define the behaviour of an
+/// <see cref="Abstractions.IConversationContext"/>.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -21,8 +21,8 @@ namespace TokenGuard.Core.Models;
 /// instrumentation. Its strategy factory is invoked once per created context so strategy state stays local to that conversation.
 /// </para>
 /// <para>
-/// The record is intentionally minimal — it contains only what is needed to construct a
-/// <see cref="ConversationContext"/> and nothing else. Do not add extra properties to it; it is a
+/// The record is intentionally minimal — it contains only what is needed to construct an
+/// <see cref="Abstractions.IConversationContext"/> and nothing else. Do not add extra properties to it; it is a
 /// construction recipe, not a general-purpose options bag.
 /// </para>
 /// <para>
@@ -71,7 +71,7 @@ public sealed record ConversationContextConfiguration(
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         <see cref="ConversationContext.RecordToolResult" /> stores a result whose estimate is above this limit in shortened
+    ///         <see cref="IConversationContext.RecordToolResult" /> stores a result whose estimate is above this limit in shortened
     ///         form, with whole lines from its start and its end and a notice in place of the omitted middle. The estimate is made
     ///         by the context's token counter.
     ///     </para>

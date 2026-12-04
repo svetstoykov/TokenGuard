@@ -30,7 +30,7 @@ TokenGuard keeps full recorded history for correctness, but prepares a smaller p
 
 TokenGuard maintains two distinct views:
 
-- **History**: `ConversationContext.History` is the full recorded transcript. Recording APIs append to this list. It is
+- **History**: `IConversationContext.History` is the full recorded transcript. Recording APIs append to this list. It is
   never compacted in place.
 - **Prepared view**: `PrepareAsync()` returns a `PrepareResult`. `PrepareResult.Messages` is the list to send to the
   provider for the next call.
@@ -180,11 +180,11 @@ The built-in pipeline is `TieredCompactionStrategy`:
 
 1. sliding-window masking always runs first
 2. LLM summarization runs only if masking still exceeds the available token budget and a summarizer is registered
-3. emergency truncation runs afterward inside `ConversationContext` when the prepared result is still above the
-   emergency trigger
+3. emergency truncation runs afterward inside the internal `ConversationContext` class when the prepared result is
+   still above the emergency trigger
 
-The threshold check in `ConversationContext` is against the full history estimate with any active anchor correction
-applied (section 4 defines `corrected`):
+The threshold check in the internal `ConversationContext` class is against the full history estimate with any active
+anchor correction applied (section 4 defines `corrected`):
 
 ```text
 totalBeforeCompaction = corrected(history)
@@ -416,7 +416,7 @@ as the provider SDK does.
 ### Important lifecycle constraint
 
 `LlmSummarizationStrategy` is intentionally stateful. One instance is expected to serve one conversation flow at a time.
-The built-in factory respects this by creating a fresh strategy instance for each `ConversationContext`.
+The built-in factory respects this by creating a fresh strategy instance for each `IConversationContext`.
 
 ---
 
@@ -449,7 +449,8 @@ Pinning is therefore best suited to durable setup-time context.
 
 ## 9. Emergency truncation
 
-Emergency truncation is a final safety net inside `ConversationContext`. It is **not** the primary strategy.
+Emergency truncation is a final safety net inside the internal `ConversationContext` class. It is **not** the primary
+strategy.
 
 Default behavior:
 

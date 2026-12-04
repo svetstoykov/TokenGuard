@@ -7,7 +7,8 @@ using TokenGuard.Core.Diagnostics;
 namespace TokenGuard.Tests.Diagnostics;
 
 /// <summary>
-///     Verifies that the tables in <c>docs/observability.md</c> list exactly the event IDs and instruments in the code.
+///     Verifies that the tables in <c>docs/observability.md</c> list exactly the event IDs and instruments in the code, and the
+///     <see cref="TokenGuardDiagnostics" /> constant that names each instrument.
 /// </summary>
 public sealed partial class ObservabilityGuideTests
 {
@@ -38,13 +39,13 @@ public sealed partial class ObservabilityGuideTests
             .GetFields(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)
             .Select(field => field.GetValue(null))
             .OfType<Instrument>()
-            .Select(instrument => $"{instrument.Name} {instrument.GetType().Name.Split('`')[0]} {instrument.Unit}")
+            .Select(instrument => $"{instrument.Name} {ConstantNameOf(instrument.Name)} {instrument.GetType().Name.Split('`')[0]} {instrument.Unit}")
             .Order()
             .ToArray();
 
         // Act
         var documented = InstrumentRow().Matches(ReadGuide())
-            .Select(match => $"{match.Groups["name"].Value} {match.Groups["type"].Value} {match.Groups["unit"].Value}")
+            .Select(match => string.Join(' ', new[] { "name", "constant", "type", "unit" }.Select(group => match.Groups[group].Value)))
             .Order()
             .ToArray();
 
@@ -56,8 +57,14 @@ public sealed partial class ObservabilityGuideTests
     [GeneratedRegex(@"^\| (?<id>\d{4}) \| (?<name>\w+) \| (?<level>\w+) \|", RegexOptions.Multiline)]
     private static partial Regex EventRow();
 
-    [GeneratedRegex(@"^\| `(?<name>tokenguard\.[a-z_.]+)` \| (?<type>Counter|Histogram) \| `(?<unit>[^`]+)` \|", RegexOptions.Multiline)]
+    [GeneratedRegex(
+        @"^\| `(?<name>tokenguard\.[a-z_.]+)` \| `TokenGuardDiagnostics\.(?<constant>\w+)` \| (?<type>Counter|Histogram) \| `(?<unit>[^`]+)` \|",
+        RegexOptions.Multiline)]
     private static partial Regex InstrumentRow();
+
+    private static string? ConstantNameOf(string value) =>
+        typeof(TokenGuardDiagnostics).GetFields(BindingFlags.Static | BindingFlags.Public)
+            .SingleOrDefault(field => field.IsLiteral && value.Equals(field.GetRawConstantValue()))?.Name;
 
     private static string ReadGuide()
     {

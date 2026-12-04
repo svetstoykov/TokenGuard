@@ -870,7 +870,7 @@ internal sealed class LlmSummarizationStrategy : ICompactionStrategy
     {
         var messagesToSummarize = messages.Take(summarizedMessageCount).ToArray();
 
-        using var activity = TokenGuardTelemetry.ActivitySource.StartActivity(TokenGuardTelemetry.SummarizeActivityName);
+        using var activity = TokenGuardTelemetry.ActivitySource.StartActivity(TokenGuardDiagnostics.SummarizeActivityName);
         activity?.SetTag(TokenGuardTelemetry.MessageCountTag, summarizedMessageCount).SetTag(TokenGuardTelemetry.TargetTokensTag, targetTokens);
 
         var timeCall = TokenGuardTelemetry.SummarizationDuration.Enabled;

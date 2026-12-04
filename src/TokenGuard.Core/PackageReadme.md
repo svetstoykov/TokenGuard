@@ -1,6 +1,6 @@
 # TokenGuard.Core
 
-TokenGuard.Core keeps your agent loop conversation inside `ConversationContext`. That object is the source of truth for the session. Before each model call, TokenGuard reads that history, builds a provider-ready snapshot, and compacts only that snapshot when needed.
+TokenGuard.Core keeps your agent loop conversation inside `IConversationContext`. That object is the source of truth for the session. Before each model call, TokenGuard reads that history, builds a provider-ready snapshot, and compacts only that snapshot when needed.
 
 ```csharp
 // conversationContext is source of truth for this loop.
@@ -20,7 +20,7 @@ var input = prepared.Messages.ForOpenAI();
 ChatCompletion response = await chatClient.CompleteChatAsync(input, cancellationToken: cancellationToken);
 ```
 
-You keep appending system, user, assistant, and tool messages to `ConversationContext`. Everything happens inside that object. `PrepareAsync()` returns a `PrepareResult` describing what should go to the model right now.
+You keep appending system, user, assistant, and tool messages to `IConversationContext`. Everything happens inside that object. `PrepareAsync()` returns a `PrepareResult` describing what should go to the model right now.
 
 ## What it does
 
@@ -117,7 +117,7 @@ static string ExecuteTool(ChatToolCall toolCall) => toolCall.FunctionName switch
 };
 ```
 
-`PrepareAsync()` returns a `PrepareResult`, not just a message list. `PrepareResult.Messages` is the prepared snapshot to send to the provider. `ConversationContext.History` remains unchanged.
+`PrepareAsync()` returns a `PrepareResult`, not just a message list. `PrepareResult.Messages` is the prepared snapshot to send to the provider. `IConversationContext.History` remains unchanged.
 
 `PrepareAsync()` returns what was recorded, so a context with no messages gives an empty `Ready` result: record at least one user message before the first model call.
 

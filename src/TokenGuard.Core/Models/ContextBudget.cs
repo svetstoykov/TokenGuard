@@ -71,7 +71,7 @@ public readonly record struct ContextBudget
     /// </para>
     /// <para>
     /// Request overhead such as tool definitions is not part of the estimate. A provider-reported input count passed to
-    /// <see cref="ConversationContext.RecordModelResponse"/> brings it into the provider correction; a caller that never
+    /// <see cref="Abstractions.IConversationContext.RecordModelResponse"/> brings it into the provider correction; a caller that never
     /// passes one leaves room for the tool definitions as well, about 140 tokens per tool in measured runs.
     /// </para>
     /// </remarks>
@@ -113,7 +113,7 @@ public readonly record struct ContextBudget
     /// </summary>
     /// <remarks>
     /// <para>
-    /// When non-zero, <see cref="ConversationContext.PrepareAsync"/> accepts a result whose estimated token total
+    /// When non-zero, <see cref="Abstractions.IConversationContext.PrepareAsync"/> accepts a result whose estimated token total
     /// falls between <see cref="MaxTokens"/> and <c>MaxTokens + <see cref="OverrunToleranceTokens"/></c> inclusive,
     /// returning <see cref="Enums.PrepareOutcome.Compacted"/> rather than <see cref="Enums.PrepareOutcome.CompactionInsufficient"/>.
     /// This is useful when the token estimator is known to have small systematic overestimates for a given provider.
@@ -133,7 +133,7 @@ public readonly record struct ContextBudget
     /// </summary>
     /// <remarks>
     /// Computed as <c>(int)Math.Floor(MaxTokens * OverrunTolerance)</c>. This is the value compared against the
-    /// final token total in <see cref="ConversationContext.PrepareAsync"/> after all compaction has run.
+    /// final token total in <see cref="Abstractions.IConversationContext.PrepareAsync"/> after all compaction has run.
     /// </remarks>
     public int OverrunToleranceTokens => (int)Math.Floor(this.MaxTokens * this.OverrunTolerance);
 
