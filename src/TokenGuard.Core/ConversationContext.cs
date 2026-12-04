@@ -135,6 +135,16 @@ public sealed class ConversationContext : IConversationContext
         this._health = new ConversationHealth(this._logger, diagnostics);
     }
 
+    /// <inheritdoc />
+    public string ConversationId
+    {
+        get
+        {
+            ObjectDisposedException.ThrowIf(this._disposed, this);
+            return this._diagnostics.ConversationId;
+        }
+    }
+
     /// <summary>
     /// Gets the full conversation history exactly as it has been recorded.
     /// </summary>

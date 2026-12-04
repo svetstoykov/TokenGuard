@@ -73,7 +73,8 @@ The `Model` field of event 5000 is null because the public summarizer contract d
 
 ### Conversation ID, context name, and turn
 
-Every context gets a conversation ID when it is created. Records from `ConversationContext` carry `ConversationId` and
+Every context gets a conversation ID when it is created; read it from `IConversationContext.ConversationId` to
+correlate TokenGuard's records with your own. Records from `ConversationContext` carry `ConversationId` and
 `ContextName` as structured properties, and records written during `PrepareAsync()` also carry `Turn`. `ContextName` is the
 name the configuration was registered under, or `default` for the default configuration. `Turn` counts the prepare calls
 that saw new history: it goes up by one on each `PrepareAsync()` call made after a message was recorded. The

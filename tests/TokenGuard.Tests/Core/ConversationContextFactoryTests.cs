@@ -72,6 +72,21 @@ public sealed class ConversationContextFactoryTests
     }
 
     [Fact]
+    public void Create_GivesEachContextItsOwnConversationId()
+    {
+        // Arrange
+        var factory = new ConversationContextFactory(ConversationConfigBuilder.Default());
+
+        // Act
+        using var first = factory.Create();
+        using var second = factory.Create();
+
+        // Assert
+        first.ConversationId.Should().NotBeNullOrEmpty();
+        second.ConversationId.Should().NotBeNullOrEmpty().And.NotBe(first.ConversationId);
+    }
+
+    [Fact]
     public void Create_InvokesTheStrategyFactoryWithAFreshTokenCounterOnEachCall()
     {
         // Arrange
