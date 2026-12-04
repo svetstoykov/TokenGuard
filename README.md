@@ -17,7 +17,7 @@ You write the agent loop; TokenGuard keeps its context inside the model's window
 counts tokens, and before each model call builds a request that fits: stale tool results masked, old turns summarized by
 your own LLM, pinned instructions untouched. It plugs into OpenAI, Anthropic and Microsoft.Extensions.AI.
 
-TokenGuard keeps your agent loop conversation inside `ConversationContext`. That object is the source of truth for the
+TokenGuard keeps your agent loop conversation inside `IConversationContext`. That object is the source of truth for the
 session. Before each model call, TokenGuard reads that history, builds a provider-ready snapshot, and compacts only that
 snapshot when needed.
 
@@ -224,7 +224,7 @@ static string ExecuteTool(ChatToolCall toolCall) => toolCall.FunctionName switch
 ```
 
 `PrepareAsync()` returns a `PrepareResult`, not just a message list. `PrepareResult.Messages` is the prepared snapshot
-to send to the provider. `ConversationContext.History` remains unchanged.
+to send to the provider. `IConversationContext.History` remains unchanged.
 
 `PrepareAsync()` returns what was recorded, so a context with no messages gives an empty `Ready` result: record at least
 one user message before the first model call.
@@ -943,7 +943,7 @@ What is current:
 
 Known limits:
 
-- one `ConversationContext` is for one caller at a time; overlapping calls are detected on a best-effort basis and throw
+- one `IConversationContext` is for one caller at a time; overlapping calls are detected on a best-effort basis and throw
 - token estimates leave out request overhead such as tool schemas until the first provider report
 - the estimator runs 15% to 49% high on source code and non-Latin text
 - one tool result larger than the budget cannot be fitted. The prepare returns `CompactionInsufficient` when it

@@ -8,7 +8,7 @@ namespace TokenGuard.Core.Models;
 /// </summary>
 /// <remarks>
 /// <para>
-/// <see cref="ContextMessage"/> is the canonical unit recorded by <see cref="ConversationContext"/> and consumed by
+/// <see cref="ContextMessage"/> is the canonical unit recorded by <see cref="Abstractions.IConversationContext"/> and consumed by
 /// compaction strategies, token counters, and provider adapters. Each instance pairs a <see cref="MessageRole"/> with
 /// one or more <see cref="ContentSegment"/> values so a single turn can carry plain text, tool-use instructions, or tool
 /// results.

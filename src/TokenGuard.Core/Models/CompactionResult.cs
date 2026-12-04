@@ -8,7 +8,7 @@ namespace TokenGuard.Core.Models;
 /// <remarks>
 /// <para>
 /// <see cref="CompactionResult"/> carries both the transformed message sequence and the metrics needed to understand
-/// what changed during a single compaction cycle. It allows callers such as <see cref="ConversationContext"/> to keep
+/// what changed during a single compaction cycle. It allows callers such as <see cref="Abstractions.IConversationContext"/> to keep
 /// using the compacted messages while also preserving observability for diagnostics and future notification pipelines.
 /// </para>
 /// <para>

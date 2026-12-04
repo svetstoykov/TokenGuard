@@ -36,14 +36,14 @@ public static class ServiceCollectionExtensions
 {
     /// <summary>
     /// Registers <see cref="IConversationContextFactory"/> so that services can call
-    /// <see cref="IConversationContextFactory.Create()"/> to obtain <see cref="ConversationContext"/> instances.
+    /// <see cref="IConversationContextFactory.Create()"/> to obtain <see cref="IConversationContext"/> instances.
     /// Uses the library's default configuration.
     /// </summary>
     /// <param name="services">The service collection to update.</param>
     /// <returns>The same <see cref="IServiceCollection"/> instance for fluent chaining.</returns>
     /// <remarks>
     /// Follows the same pattern as <c>AddHttpClient</c>: the method is named after the product
-    /// (<see cref="ConversationContext"/>), while the injected abstraction is the factory
+    /// (<see cref="IConversationContext"/>), while the injected abstraction is the factory
     /// (<see cref="IConversationContextFactory"/>). Registers the factory as a singleton using the
     /// library default profile: 40,000 max tokens, 0.80 compaction, 1.0 emergency truncation as a
     /// last-resort safety net, TokenGuard's built-in heuristic
@@ -71,7 +71,7 @@ public static class ServiceCollectionExtensions
 
     /// <summary>
     /// Registers <see cref="IConversationContextFactory"/> so that services can call
-    /// <see cref="IConversationContextFactory.Create()"/> to obtain <see cref="ConversationContext"/> instances.
+    /// <see cref="IConversationContextFactory.Create()"/> to obtain <see cref="IConversationContext"/> instances.
     /// Uses a custom default configuration supplied via <paramref name="configure"/>.
     /// </summary>
     /// <param name="services">The service collection to update.</param>
@@ -110,7 +110,7 @@ public static class ServiceCollectionExtensions
     /// <summary>
     /// Adds a named profile to the registered <see cref="IConversationContextFactory"/>, so that
     /// services can call <see cref="IConversationContextFactory.Create(string)"/> with
-    /// <paramref name="name"/> to obtain a configured <see cref="ConversationContext"/> instance.
+    /// <paramref name="name"/> to obtain a configured <see cref="IConversationContext"/> instance.
     /// </summary>
     /// <param name="services">The service collection to update.</param>
     /// <param name="name">

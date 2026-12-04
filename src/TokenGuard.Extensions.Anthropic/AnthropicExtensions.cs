@@ -13,14 +13,14 @@ namespace TokenGuard.Extensions.Anthropic;
 /// This class covers both directions of the adapter:
 /// <list type="bullet">
 ///   <item>Outbound — <see cref="ForAnthropic"/> converts prepared <see cref="ContextMessage"/> instances into Anthropic-compatible <see cref="MessageParam"/> values plus the separate system payload required by Anthropic. Request construction remains at the call site.</item>
-///   <item>Inbound — <see cref="ResponseSegments"/>, <see cref="TextSegments"/>, and <see cref="ToolUseSegments"/> extract model text and tool requests from an Anthropic <see cref="Message"/> to pass back into <c>ConversationContext.RecordModelResponse</c>.</item>
+///   <item>Inbound — <see cref="ResponseSegments"/>, <see cref="TextSegments"/>, and <see cref="ToolUseSegments"/> extract model text and tool requests from an Anthropic <see cref="Message"/> to pass back into <c>IConversationContext.RecordModelResponse</c>.</item>
 /// </list>
 /// </remarks>
 public static class AnthropicExtensions
 {
     /// <summary>
     /// Converts TokenGuard messages into Anthropic-compatible message content, preserving order and content.
-    /// Call this on the result of <c>ConversationContext.PrepareAsync()</c> immediately before constructing a
+    /// Call this on the result of <c>IConversationContext.PrepareAsync()</c> immediately before constructing a
     /// <see cref="MessageCreateParams"/> request.
     /// </summary>
     /// <remarks>
@@ -131,7 +131,7 @@ public static class AnthropicExtensions
 
     /// <summary>
     /// Extracts all surfaced content segments from an Anthropic response message — both text and tool call requests.
-    /// This is the value to pass to <c>ConversationContext.RecordModelResponse</c> in the typical agent loop.
+    /// This is the value to pass to <c>IConversationContext.RecordModelResponse</c> in the typical agent loop.
     /// </summary>
     /// <param name="response">The Anthropic response message.</param>
     /// <returns>
@@ -202,7 +202,7 @@ public static class AnthropicExtensions
 
     /// <summary>
     /// Extracts the provider-reported total input token count of the request from an Anthropic response message.
-    /// Pass this as the second argument to <c>ConversationContext.RecordModelResponse</c> to enable
+    /// Pass this as the second argument to <c>IConversationContext.RecordModelResponse</c> to enable
     /// anchor-based token estimation correction.
     /// </summary>
     /// <remarks>

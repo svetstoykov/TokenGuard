@@ -181,7 +181,7 @@ public sealed class ConversationConfigBuilder
     ///         <see cref="WithoutToolResultLimit"/> instead.
     ///     </para>
     ///     <para>
-    ///         <see cref="ConversationContext.RecordToolResult"/> stores a result whose estimate is above the limit with whole
+    ///         <see cref="IConversationContext.RecordToolResult"/> stores a result whose estimate is above the limit with whole
     ///         lines from its start and its end and a notice in place of the omitted middle, so one large result cannot fill the
     ///         window. If the limit is smaller than the omission notice, the full notice is stored alone and may exceed the limit.
     ///         A limit larger than the budget is allowed. A tool that bounds its own output below the limit is never cut.

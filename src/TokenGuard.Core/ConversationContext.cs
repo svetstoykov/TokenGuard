@@ -41,7 +41,7 @@ namespace TokenGuard.Core;
 /// so future preparation stays better aligned with the provider's own counting behavior.
 /// </para>
 /// </remarks>
-public sealed class ConversationContext : IConversationContext
+internal sealed class ConversationContext : IConversationContext
 {
     private const string OverlappingCallMessage =
         "A second operation was started on this conversation context before a previous operation completed. "
