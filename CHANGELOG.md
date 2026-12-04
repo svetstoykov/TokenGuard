@@ -24,6 +24,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Breaking: `ConversationContext` and `TieredCompactionOptions` are internal. Use `IConversationContext`, obtained from
   `IConversationContextFactory.Create()`, wherever code named `ConversationContext`. No public member took or returned
   `TieredCompactionOptions`.
+- Breaking: `AddConversationContext` registers only `IConversationContextFactory`. The container no longer resolves
+  `ConversationContextFactory`; inject `IConversationContextFactory`, whose contexts log through the container's
+  `ILoggerFactory`. Construct `ConversationContextFactory` directly only when not using dependency injection.
 
 ## [1.3.0] - 2026-10-21
 
