@@ -726,6 +726,7 @@ public sealed class ConversationContextTests
     [InlineData("RecordModelResponse")]
     [InlineData("RecordToolResult")]
     [InlineData("PrepareAsync")]
+    [InlineData("ConversationId")]
     public async Task PublicMembers_AfterDispose_ThrowObjectDisposedException(string member)
     {
         // Arrange
@@ -741,6 +742,7 @@ public sealed class ConversationContextTests
             "RecordModelResponse" => Sync(() => engine.RecordModelResponse([new TextContent("x")])),
             "RecordToolResult"    => Sync(() => engine.RecordToolResult("id", "tool", "x")),
             "PrepareAsync"        => engine.PrepareAsync(),
+            "ConversationId"      => Sync(() => _ = engine.ConversationId),
             _                     => throw new ArgumentOutOfRangeException(nameof(member))
         };
 

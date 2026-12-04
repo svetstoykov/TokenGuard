@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Breaking: `IConversationContext.ConversationId` returns the context's conversation ID, the value its log records and
+  the `tokenguard.conversation.id` tag of its `tokenguard.prepare` activity carry. It is available as soon as the context
+  is created and stays the same for its life. Other implementers of `IConversationContext` must add the property.
+
 ## [1.3.0] - 2026-10-21
 
 Released packages: `TokenGuard.Core`, `TokenGuard.Extensions.OpenAI`, `TokenGuard.Extensions.Anthropic`, and

@@ -620,6 +620,9 @@ public sealed class SampleSessionTests
         private int _prepares;
 
         /// <inheritdoc />
+        public string ConversationId => "prepared";
+
+        /// <inheritdoc />
         public IReadOnlyList<ContextMessage> History => this._history;
 
         /// <inheritdoc />
