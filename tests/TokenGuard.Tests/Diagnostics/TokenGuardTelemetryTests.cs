@@ -18,9 +18,9 @@ namespace TokenGuard.Tests.Diagnostics;
 [Collection(TelemetryCollection.Name)]
 public sealed class TokenGuardTelemetryTests
 {
-    private const string Prepare = "tokenguard.prepare";
-    private const string Compact = "tokenguard.compact";
-    private const string Summarize = "tokenguard.summarize";
+    private const string Prepare = TokenGuardDiagnostics.PrepareActivityName;
+    private const string Compact = TokenGuardDiagnostics.CompactActivityName;
+    private const string Summarize = TokenGuardDiagnostics.SummarizeActivityName;
 
     [Fact]
     public void Names_AreTokenGuard()
@@ -36,6 +36,58 @@ public sealed class TokenGuardTelemetryTests
         source.Name.Should().Be(TokenGuardDiagnostics.ActivitySourceName).And.Be("TokenGuard");
         meter.Name.Should().Be(TokenGuardDiagnostics.MeterName).And.Be("TokenGuard");
         source.Version.Should().NotBeNullOrEmpty().And.Be(meter.Version);
+    }
+
+    [Theory]
+    [InlineData(TokenGuardDiagnostics.PrepareActivityName, "tokenguard.prepare")]
+    [InlineData(TokenGuardDiagnostics.CompactActivityName, "tokenguard.compact")]
+    [InlineData(TokenGuardDiagnostics.SummarizeActivityName, "tokenguard.summarize")]
+    [InlineData(TokenGuardDiagnostics.EmergencyTruncationEventName, "tokenguard.emergency_truncation")]
+    [InlineData(TokenGuardDiagnostics.PrepareCountInstrumentName, "tokenguard.prepare.count")]
+    [InlineData(TokenGuardDiagnostics.PrepareDurationInstrumentName, "tokenguard.prepare.duration")]
+    [InlineData(TokenGuardDiagnostics.CompactionDurationInstrumentName, "tokenguard.compaction.duration")]
+    [InlineData(TokenGuardDiagnostics.SummarizationDurationInstrumentName, "tokenguard.summarization.duration")]
+    [InlineData(TokenGuardDiagnostics.TokenCountingDurationInstrumentName, "tokenguard.token_counting.duration")]
+    [InlineData(TokenGuardDiagnostics.ContextTokensInstrumentName, "tokenguard.context.tokens")]
+    [InlineData(TokenGuardDiagnostics.CompactionTokensReclaimedInstrumentName, "tokenguard.compaction.tokens_reclaimed")]
+    [InlineData(TokenGuardDiagnostics.CompactionMessagesInstrumentName, "tokenguard.compaction.messages")]
+    [InlineData(TokenGuardDiagnostics.SummarizationFailuresInstrumentName, "tokenguard.summarization.failures")]
+    [InlineData(TokenGuardDiagnostics.EmergencyTruncationCountInstrumentName, "tokenguard.emergency_truncation.count")]
+    [InlineData(TokenGuardDiagnostics.ToolResultTruncatedInstrumentName, "tokenguard.tool_result.truncated")]
+    [InlineData(TokenGuardDiagnostics.EstimateErrorRatioInstrumentName, "tokenguard.estimate.error_ratio")]
+    [InlineData(TokenGuardDiagnostics.HealthSignalsInstrumentName, "tokenguard.health.signals")]
+    public void PublicName_KeepsItsStableValue(string constant, string expected)
+    {
+        // Assert
+        constant.Should().Be(expected);
+    }
+
+    [Fact]
+    public void Meter_PublishesExactlyTheInstrumentsNamedByTheDiagnosticsConstants()
+    {
+        // Arrange
+        var published = new List<string>();
+        using var listener = new MeterListener
+        {
+            InstrumentPublished = (instrument, _) =>
+            {
+                if (ReferenceEquals(instrument.Meter, TokenGuardTelemetry.Meter))
+                    published.Add(instrument.Name);
+            },
+        };
+
+        // Act
+        listener.Start();
+
+        // Assert
+        published.Should().BeEquivalentTo(
+            TokenGuardDiagnostics.PrepareCountInstrumentName, TokenGuardDiagnostics.PrepareDurationInstrumentName,
+            TokenGuardDiagnostics.CompactionDurationInstrumentName, TokenGuardDiagnostics.SummarizationDurationInstrumentName,
+            TokenGuardDiagnostics.TokenCountingDurationInstrumentName, TokenGuardDiagnostics.ContextTokensInstrumentName,
+            TokenGuardDiagnostics.CompactionTokensReclaimedInstrumentName, TokenGuardDiagnostics.CompactionMessagesInstrumentName,
+            TokenGuardDiagnostics.SummarizationFailuresInstrumentName, TokenGuardDiagnostics.EmergencyTruncationCountInstrumentName,
+            TokenGuardDiagnostics.ToolResultTruncatedInstrumentName, TokenGuardDiagnostics.EstimateErrorRatioInstrumentName,
+            TokenGuardDiagnostics.HealthSignalsInstrumentName);
     }
 
     [Fact]
@@ -162,7 +214,7 @@ public sealed class TokenGuardTelemetryTests
         prepares[0].Events.Should().BeEmpty();
         prepares[1].Events.Should().BeEmpty();
         var truncation = prepares[2].Events.Should().ContainSingle().Subject;
-        truncation.Name.Should().Be("tokenguard.emergency_truncation");
+        truncation.Name.Should().Be(TokenGuardDiagnostics.EmergencyTruncationEventName);
         truncation.Tags.Should().ContainSingle().Which.Should().Be(new KeyValuePair<string, object?>("tokenguard.messages.dropped", 4));
         prepares[3].Events.Should().ContainSingle().Which.Tags.Single().Value.Should().Be(6);
     }
@@ -178,37 +230,41 @@ public sealed class TokenGuardTelemetryTests
         await RunScriptedConversationAsync(contextName);
 
         // Assert
-        var prepareCounts = capture.MeasurementsOf("tokenguard.prepare.count", contextName);
+        var prepareCounts = capture.MeasurementsOf(TokenGuardDiagnostics.PrepareCountInstrumentName, contextName);
         prepareCounts.Should().HaveCount(4).And.OnlyContain(m => m.Value == 1);
         prepareCounts.Select(m => m.Tag("tokenguard.outcome")).Should().Equal("Ready", "Compacted", "Compacted", "CompactionInsufficient");
 
-        var prepareDurations = capture.MeasurementsOf("tokenguard.prepare.duration", contextName);
+        var prepareDurations = capture.MeasurementsOf(TokenGuardDiagnostics.PrepareDurationInstrumentName, contextName);
         prepareDurations.Should().HaveCount(4).And.OnlyContain(m => m.Unit == "s" && m.Value >= 0);
         prepareDurations.Select(m => m.Tag("tokenguard.outcome")).Should().Equal("Ready", "Compacted", "Compacted", "CompactionInsufficient");
 
-        var compactionDurations = capture.MeasurementsOf("tokenguard.compaction.duration", contextName);
+        var compactionDurations = capture.MeasurementsOf(TokenGuardDiagnostics.CompactionDurationInstrumentName, contextName);
         compactionDurations.Should().HaveCount(3).And.OnlyContain(m => m.Unit == "s" && m.Value >= 0);
         compactionDurations.Should().OnlyContain(m => nameof(TieredCompactionStrategy).Equals(m.Tag("tokenguard.strategy")));
 
-        var summarizationDurations = capture.MeasurementsOf("tokenguard.summarization.duration", contextName);
+        var summarizationDurations = capture.MeasurementsOf(TokenGuardDiagnostics.SummarizationDurationInstrumentName, contextName);
         summarizationDurations.Should().ContainSingle().Which.Tag("tokenguard.result").Should().Be("failure");
-        capture.MeasurementsOf("tokenguard.summarization.failures", contextName).Should().ContainSingle().Which.Value.Should().Be(1);
+        capture.MeasurementsOf(TokenGuardDiagnostics.SummarizationFailuresInstrumentName, contextName)
+            .Should().ContainSingle().Which.Value.Should().Be(1);
 
-        capture.MeasurementsOf("tokenguard.token_counting.duration", contextName).Should().HaveCount(4).And.OnlyContain(m => m.Unit == "s");
+        capture.MeasurementsOf(TokenGuardDiagnostics.TokenCountingDurationInstrumentName, contextName)
+            .Should().HaveCount(4).And.OnlyContain(m => m.Unit == "s");
 
-        var contextTokens = capture.MeasurementsOf("tokenguard.context.tokens", contextName);
+        var contextTokens = capture.MeasurementsOf(TokenGuardDiagnostics.ContextTokensInstrumentName, contextName);
         contextTokens.Select(m => m.Value).Should().Equal(20, 83, 35, 125);
         contextTokens.Select(m => m.Tag("tokenguard.outcome")).Should().Equal("Ready", "Compacted", "Compacted", "CompactionInsufficient");
 
-        capture.MeasurementsOf("tokenguard.compaction.tokens_reclaimed", contextName).Select(m => m.Value).Should().Equal(2, 80, 120);
+        capture.MeasurementsOf(TokenGuardDiagnostics.CompactionTokensReclaimedInstrumentName, contextName)
+            .Select(m => m.Value).Should().Equal(2, 80, 120);
 
-        var messages = capture.MeasurementsOf("tokenguard.compaction.messages", contextName);
+        var messages = capture.MeasurementsOf(TokenGuardDiagnostics.CompactionMessagesInstrumentName, contextName);
         messages.Where(m => "masked".Equals(m.Tag("tokenguard.kind"))).Select(m => m.Value).Should().Equal(1, 1, 1);
         messages.Where(m => "dropped".Equals(m.Tag("tokenguard.kind"))).Select(m => m.Value).Should().Equal(4, 6);
 
-        capture.MeasurementsOf("tokenguard.emergency_truncation.count", contextName).Should().HaveCount(2).And.OnlyContain(m => m.Value == 1);
+        capture.MeasurementsOf(TokenGuardDiagnostics.EmergencyTruncationCountInstrumentName, contextName)
+            .Should().HaveCount(2).And.OnlyContain(m => m.Value == 1);
 
-        var errorRatio = capture.MeasurementsOf("tokenguard.estimate.error_ratio", contextName).Should().ContainSingle().Subject;
+        var errorRatio = capture.MeasurementsOf(TokenGuardDiagnostics.EstimateErrorRatioInstrumentName, contextName).Should().ContainSingle().Subject;
         errorRatio.Value.Should().BeApproximately(0.2, 1e-9);
         errorRatio.Unit.Should().Be("1");
     }
@@ -249,10 +305,10 @@ public sealed class TokenGuardTelemetryTests
 
         // Assert
         result.Outcome.Should().Be(PrepareOutcome.Compacted);
-        capture.MeasurementsOf("tokenguard.summarization.duration", contextName).Should().ContainSingle()
+        capture.MeasurementsOf(TokenGuardDiagnostics.SummarizationDurationInstrumentName, contextName).Should().ContainSingle()
             .Which.Tag("tokenguard.result").Should().Be("success");
-        capture.MeasurementsOf("tokenguard.summarization.failures", contextName).Should().BeEmpty();
-        capture.MeasurementsOf("tokenguard.compaction.messages", contextName)
+        capture.MeasurementsOf(TokenGuardDiagnostics.SummarizationFailuresInstrumentName, contextName).Should().BeEmpty();
+        capture.MeasurementsOf(TokenGuardDiagnostics.CompactionMessagesInstrumentName, contextName)
             .Should().ContainSingle(m => "summarized".Equals(m.Tag("tokenguard.kind"))).Which.Value.Should().Be(1);
         capture.ActivitiesNamed(Summarize).Should().ContainSingle().Which.Status.Should().Be(ActivityStatusCode.Unset);
     }
@@ -272,7 +328,7 @@ public sealed class TokenGuardTelemetryTests
         // Assert
         await act.Should().ThrowAsync<PinnedTokenBudgetExceededException>();
         capture.ActivitiesNamed(Prepare).Should().ContainSingle().Which.Status.Should().Be(ActivityStatusCode.Error);
-        capture.MeasurementsOf("tokenguard.prepare.count", contextName).Should().BeEmpty();
+        capture.MeasurementsOf(TokenGuardDiagnostics.PrepareCountInstrumentName, contextName).Should().BeEmpty();
     }
 
     [Fact]
@@ -419,7 +475,8 @@ public sealed class TokenGuardTelemetryTests
         context.RecordToolResult("call_1", "search", string.Concat(Enumerable.Repeat("result line\n", 100)));
 
         // Assert
-        var measurement = capture.MeasurementsOf("tokenguard.tool_result.truncated", contextName).Should().ContainSingle().Subject;
+        var measurement = capture.MeasurementsOf(TokenGuardDiagnostics.ToolResultTruncatedInstrumentName, contextName)
+            .Should().ContainSingle().Subject;
         measurement.Value.Should().Be(1);
         measurement.Unit.Should().Be("{result}");
         measurement.Tag("tokenguard.tool.name").Should().Be("search");
@@ -437,7 +494,7 @@ public sealed class TokenGuardTelemetryTests
         context.RecordToolResult("call_1", "search", Text('r', 300));
 
         // Assert
-        capture.MeasurementsOf("tokenguard.tool_result.truncated", contextName).Should().BeEmpty();
+        capture.MeasurementsOf(TokenGuardDiagnostics.ToolResultTruncatedInstrumentName, contextName).Should().BeEmpty();
     }
 
     [Fact]

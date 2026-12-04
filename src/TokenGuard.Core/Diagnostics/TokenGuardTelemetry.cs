@@ -15,26 +15,6 @@ namespace TokenGuard.Core.Diagnostics;
 internal static class TokenGuardTelemetry
 {
     /// <summary>
-    ///     The name of the activity that covers one prepare call.
-    /// </summary>
-    internal const string PrepareActivityName = "tokenguard.prepare";
-
-    /// <summary>
-    ///     The name of the activity that covers one compaction strategy call.
-    /// </summary>
-    internal const string CompactActivityName = "tokenguard.compact";
-
-    /// <summary>
-    ///     The name of the activity that covers one summarizer call.
-    /// </summary>
-    internal const string SummarizeActivityName = "tokenguard.summarize";
-
-    /// <summary>
-    ///     The name of the activity event added when emergency truncation removed messages.
-    /// </summary>
-    internal const string EmergencyTruncationEventName = "tokenguard.emergency_truncation";
-
-    /// <summary>
     ///     The tag that holds the conversation identifier. Used on activities only.
     /// </summary>
     internal const string ConversationIdTag = "tokenguard.conversation.id";
@@ -211,83 +191,88 @@ internal static class TokenGuardTelemetry
     ///     Counts prepare calls that returned a result, tagged with outcome.
     /// </summary>
     internal static readonly Counter<long> PrepareCount =
-        Meter.CreateCounter<long>("tokenguard.prepare.count", "{call}", "Prepare calls that returned a result.");
+        Meter.CreateCounter<long>(TokenGuardDiagnostics.PrepareCountInstrumentName, "{call}", "Prepare calls that returned a result.");
 
     /// <summary>
     ///     Records the duration of each prepare call that returned a result, tagged with outcome.
     /// </summary>
     internal static readonly Histogram<double> PrepareDuration =
-        Meter.CreateHistogram<double>("tokenguard.prepare.duration", "s", "Duration of a prepare call.");
+        Meter.CreateHistogram<double>(TokenGuardDiagnostics.PrepareDurationInstrumentName, "s", "Duration of a prepare call.");
 
     /// <summary>
     ///     Records the duration of each compaction strategy call, tagged with strategy name.
     /// </summary>
     internal static readonly Histogram<double> CompactionDuration =
-        Meter.CreateHistogram<double>("tokenguard.compaction.duration", "s", "Duration of a compaction strategy call.");
+        Meter.CreateHistogram<double>(TokenGuardDiagnostics.CompactionDurationInstrumentName, "s", "Duration of a compaction strategy call.");
 
     /// <summary>
     ///     Records the duration of each summarizer call, tagged with result.
     /// </summary>
     internal static readonly Histogram<double> SummarizationDuration =
-        Meter.CreateHistogram<double>("tokenguard.summarization.duration", "s", "Duration of a summarizer call.");
+        Meter.CreateHistogram<double>(TokenGuardDiagnostics.SummarizationDurationInstrumentName, "s", "Duration of a summarizer call.");
 
     /// <summary>
     ///     Records the time spent counting tokens within one prepare call.
     /// </summary>
     internal static readonly Histogram<double> TokenCountingDuration =
-        Meter.CreateHistogram<double>("tokenguard.token_counting.duration", "s", "Time spent counting tokens within one prepare call.");
+        Meter.CreateHistogram<double>(
+            TokenGuardDiagnostics.TokenCountingDurationInstrumentName, "s", "Time spent counting tokens within one prepare call.");
 
     /// <summary>
     ///     Records the estimated size of each prepared payload, tagged with outcome.
     /// </summary>
     internal static readonly Histogram<int> ContextTokens =
-        Meter.CreateHistogram<int>("tokenguard.context.tokens", "{token}", "Estimated tokens in a prepared payload.");
+        Meter.CreateHistogram<int>(TokenGuardDiagnostics.ContextTokensInstrumentName, "{token}", "Estimated tokens in a prepared payload.");
 
     /// <summary>
     ///     Records the tokens removed by each prepare call that ran the compaction strategy.
     /// </summary>
     internal static readonly Histogram<int> TokensReclaimed =
-        Meter.CreateHistogram<int>("tokenguard.compaction.tokens_reclaimed", "{token}", "Tokens removed by a prepare call that ran compaction.");
+        Meter.CreateHistogram<int>(
+            TokenGuardDiagnostics.CompactionTokensReclaimedInstrumentName, "{token}", "Tokens removed by a prepare call that ran compaction.");
 
     /// <summary>
     ///     Counts messages changed by compaction, tagged with kind.
     /// </summary>
     internal static readonly Counter<long> CompactionMessages =
-        Meter.CreateCounter<long>("tokenguard.compaction.messages", "{message}", "Messages masked, summarized, or dropped by compaction.");
+        Meter.CreateCounter<long>(
+            TokenGuardDiagnostics.CompactionMessagesInstrumentName, "{message}", "Messages masked, summarized, or dropped by compaction.");
 
     /// <summary>
     ///     Counts summarizer calls that threw.
     /// </summary>
     internal static readonly Counter<long> SummarizationFailures =
-        Meter.CreateCounter<long>("tokenguard.summarization.failures", "{failure}", "Summarizer calls that threw.");
+        Meter.CreateCounter<long>(TokenGuardDiagnostics.SummarizationFailuresInstrumentName, "{failure}", "Summarizer calls that threw.");
 
     /// <summary>
     ///     Counts prepare calls in which emergency truncation removed messages.
     /// </summary>
     internal static readonly Counter<long> EmergencyTruncations =
         Meter.CreateCounter<long>(
-            "tokenguard.emergency_truncation.count", "{truncation}", "Prepare calls in which emergency truncation removed messages.");
+            TokenGuardDiagnostics.EmergencyTruncationCountInstrumentName, "{truncation}",
+            "Prepare calls in which emergency truncation removed messages.");
 
     /// <summary>
     ///     Counts tool results stored shortened because their estimate was above the tool result limit, tagged with tool name.
     /// </summary>
     internal static readonly Counter<long> ToolResultsTruncated =
         Meter.CreateCounter<long>(
-            "tokenguard.tool_result.truncated", "{result}", "Tool results stored shortened because they were above the tool result limit.");
+            TokenGuardDiagnostics.ToolResultTruncatedInstrumentName, "{result}",
+            "Tool results stored shortened because they were above the tool result limit.");
 
     /// <summary>
     ///     Records the signed estimator error as a fraction of the provider-reported input tokens.
     /// </summary>
     internal static readonly Histogram<double> EstimateErrorRatio =
         Meter.CreateHistogram<double>(
-            "tokenguard.estimate.error_ratio", "1",
+            TokenGuardDiagnostics.EstimateErrorRatioInstrumentName, "1",
             "Provider-reported input tokens minus the last estimate, divided by the provider-reported value.");
 
     /// <summary>
     ///     Counts health signals that started, tagged with signal.
     /// </summary>
     internal static readonly Counter<long> HealthSignals =
-        Meter.CreateCounter<long>("tokenguard.health.signals", "{signal}", "Conversation health signals that started.");
+        Meter.CreateCounter<long>(TokenGuardDiagnostics.HealthSignalsInstrumentName, "{signal}", "Conversation health signals that started.");
 
     /// <summary>
     ///     Returns the tag value for a prepare outcome.
@@ -318,14 +303,14 @@ internal static class TokenGuardTelemetry
     /// <remarks>
     ///     The summarizer invoker calls this as soon as a response arrives, so the tags are present on an answer that is
     ///     then rejected as empty or refused. A value that is <see langword="null" /> adds no tag. Nothing is added when the
-    ///     current activity is not the <see cref="SummarizeActivityName" /> activity of <see cref="ActivitySource" />.
+    ///     current activity is not the <see cref="TokenGuardDiagnostics.SummarizeActivityName" /> activity of <see cref="ActivitySource" />.
     /// </remarks>
     /// <param name="finishReason">The name of the summarizer's finish reason, or <see langword="null" /> when not known.</param>
     /// <param name="outputTokens">The output tokens reported by the provider, or <see langword="null" /> when not reported.</param>
     /// <param name="reasoningTokens">The reasoning tokens reported by the provider, or <see langword="null" /> when not reported.</param>
     internal static void RecordSummarizerResponse(string? finishReason, long? outputTokens, long? reasoningTokens)
     {
-        if (Activity.Current is not { OperationName: SummarizeActivityName } activity || activity.Source != ActivitySource)
+        if (Activity.Current is not { OperationName: TokenGuardDiagnostics.SummarizeActivityName } activity || activity.Source != ActivitySource)
             return;
 
         if (finishReason is not null)

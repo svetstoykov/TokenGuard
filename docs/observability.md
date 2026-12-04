@@ -158,11 +158,11 @@ TokenGuard does not reference OpenTelemetry. The snippet needs the `OpenTelemetr
 application, and an exporter to send the data somewhere: `OpenTelemetry.Exporter.Console` with `AddConsoleExporter()`
 on both builders prints it. An `ActivityListener` and a `MeterListener` work as well.
 
-| Activity | Covers | Tags |
-| --- | --- | --- |
-| `tokenguard.prepare` | One `PrepareAsync()` call | `tokenguard.conversation.id`, `tokenguard.context.name`, `tokenguard.turn`, `tokenguard.tokens.max`, `tokenguard.tokens.before`, `tokenguard.tokens.after`, `tokenguard.outcome`, `tokenguard.messages.compacted` |
-| `tokenguard.compact` | One compaction strategy call. Child of `tokenguard.prepare`. | `tokenguard.strategy`, `tokenguard.tokens.available`, `tokenguard.tokens.before`, `tokenguard.tokens.after`, `tokenguard.messages.affected` |
-| `tokenguard.summarize` | One summarizer call made by the LLM summarization strategy. Child of `tokenguard.compact`. | `tokenguard.messages.count`, `tokenguard.tokens.target`, `tokenguard.finish_reason`, `tokenguard.tokens.output`, `tokenguard.tokens.reasoning` |
+| Activity | Constant | Covers | Tags |
+| --- | --- | --- | --- |
+| `tokenguard.prepare` | `TokenGuardDiagnostics.PrepareActivityName` | One `PrepareAsync()` call | `tokenguard.conversation.id`, `tokenguard.context.name`, `tokenguard.turn`, `tokenguard.tokens.max`, `tokenguard.tokens.before`, `tokenguard.tokens.after`, `tokenguard.outcome`, `tokenguard.messages.compacted` |
+| `tokenguard.compact` | `TokenGuardDiagnostics.CompactActivityName` | One compaction strategy call. Child of `tokenguard.prepare`. | `tokenguard.strategy`, `tokenguard.tokens.available`, `tokenguard.tokens.before`, `tokenguard.tokens.after`, `tokenguard.messages.affected` |
+| `tokenguard.summarize` | `TokenGuardDiagnostics.SummarizeActivityName` | One summarizer call made by the LLM summarization strategy. Child of `tokenguard.compact`. | `tokenguard.messages.count`, `tokenguard.tokens.target`, `tokenguard.finish_reason`, `tokenguard.tokens.output`, `tokenguard.tokens.reasoning` |
 
 Additional tags on every successfully returned `tokenguard.prepare` activity:
 
@@ -213,7 +213,8 @@ Status and events:
   or when `PinnedTokenBudgetExceededException` is thrown.
 - A compaction strategy that throws sets status `Error` on `tokenguard.compact` and `tokenguard.prepare`, with the
   exception type name as the status description. A cancelled call (`OperationCanceledException`) leaves both unset.
-- Emergency truncation adds a `tokenguard.emergency_truncation` event to `tokenguard.prepare` with the tag
+- Emergency truncation adds a `tokenguard.emergency_truncation` event
+  (`TokenGuardDiagnostics.EmergencyTruncationEventName`) to `tokenguard.prepare` with the tag
   `tokenguard.messages.dropped`.
 - A summarizer call that throws sets status `Error` on `tokenguard.summarize` and adds an `exception` event. When the
   strategy absorbs the failure, `tokenguard.prepare` still ends with `Ok`, because the call succeeded.
@@ -223,21 +224,21 @@ Status and events:
 Every instrument is tagged with `tokenguard.context.name`. No instrument carries the conversation ID or any other
 per-conversation value. Durations are measured only while the instrument has a listener.
 
-| Instrument | Type | Unit | Additional tags | Records |
-| --- | --- | --- | --- | --- |
-| `tokenguard.prepare.count` | Counter | `{call}` | `tokenguard.outcome` | Every prepare call that returns a result |
-| `tokenguard.prepare.duration` | Histogram | `s` | `tokenguard.outcome` | Every prepare call that returns a result |
-| `tokenguard.compaction.duration` | Histogram | `s` | `tokenguard.strategy` | Every compaction strategy call |
-| `tokenguard.summarization.duration` | Histogram | `s` | `tokenguard.result` (`success`, `failure`) | Every summarizer call |
-| `tokenguard.token_counting.duration` | Histogram | `s` | none | Once per prepare call: the time spent counting tokens during that call |
-| `tokenguard.context.tokens` | Histogram | `{token}` | `tokenguard.outcome` | Every prepare call that returns a result: the estimated size of the prepared payload |
-| `tokenguard.compaction.tokens_reclaimed` | Histogram | `{token}` | none | Every prepare call that ran the strategy: tokens before minus tokens after |
-| `tokenguard.compaction.messages` | Counter | `{message}` | `tokenguard.kind` (`masked`, `summarized`, `dropped`) | Every prepare call that ran the strategy: messages changed, by kind |
-| `tokenguard.summarization.failures` | Counter | `{failure}` | none | Every summarizer call that threw |
-| `tokenguard.emergency_truncation.count` | Counter | `{truncation}` | none | Every prepare call in which emergency truncation removed messages |
-| `tokenguard.estimate.error_ratio` | Histogram | `1` | none | Every `RecordModelResponse` call that supplies `providerInputTokens`: the provider value minus the total reported for the last prepared payload, divided by the provider value |
-| `tokenguard.health.signals` | Counter | `{signal}` | `tokenguard.signal` | Each time a health signal starts |
-| `tokenguard.tool_result.truncated` | Counter | `{result}` | `tokenguard.tool.name` | Every tool result stored shortened because its estimate was above the tool result limit |
+| Instrument | Constant | Type | Unit | Additional tags | Records |
+| --- | --- | --- | --- | --- | --- |
+| `tokenguard.prepare.count` | `TokenGuardDiagnostics.PrepareCountInstrumentName` | Counter | `{call}` | `tokenguard.outcome` | Every prepare call that returns a result |
+| `tokenguard.prepare.duration` | `TokenGuardDiagnostics.PrepareDurationInstrumentName` | Histogram | `s` | `tokenguard.outcome` | Every prepare call that returns a result |
+| `tokenguard.compaction.duration` | `TokenGuardDiagnostics.CompactionDurationInstrumentName` | Histogram | `s` | `tokenguard.strategy` | Every compaction strategy call |
+| `tokenguard.summarization.duration` | `TokenGuardDiagnostics.SummarizationDurationInstrumentName` | Histogram | `s` | `tokenguard.result` (`success`, `failure`) | Every summarizer call |
+| `tokenguard.token_counting.duration` | `TokenGuardDiagnostics.TokenCountingDurationInstrumentName` | Histogram | `s` | none | Once per prepare call: the time spent counting tokens during that call |
+| `tokenguard.context.tokens` | `TokenGuardDiagnostics.ContextTokensInstrumentName` | Histogram | `{token}` | `tokenguard.outcome` | Every prepare call that returns a result: the estimated size of the prepared payload |
+| `tokenguard.compaction.tokens_reclaimed` | `TokenGuardDiagnostics.CompactionTokensReclaimedInstrumentName` | Histogram | `{token}` | none | Every prepare call that ran the strategy: tokens before minus tokens after |
+| `tokenguard.compaction.messages` | `TokenGuardDiagnostics.CompactionMessagesInstrumentName` | Counter | `{message}` | `tokenguard.kind` (`masked`, `summarized`, `dropped`) | Every prepare call that ran the strategy: messages changed, by kind |
+| `tokenguard.summarization.failures` | `TokenGuardDiagnostics.SummarizationFailuresInstrumentName` | Counter | `{failure}` | none | Every summarizer call that threw |
+| `tokenguard.emergency_truncation.count` | `TokenGuardDiagnostics.EmergencyTruncationCountInstrumentName` | Counter | `{truncation}` | none | Every prepare call in which emergency truncation removed messages |
+| `tokenguard.estimate.error_ratio` | `TokenGuardDiagnostics.EstimateErrorRatioInstrumentName` | Histogram | `1` | none | Every `RecordModelResponse` call that supplies `providerInputTokens`: the provider value minus the total reported for the last prepared payload, divided by the provider value |
+| `tokenguard.health.signals` | `TokenGuardDiagnostics.HealthSignalsInstrumentName` | Counter | `{signal}` | `tokenguard.signal` | Each time a health signal starts |
+| `tokenguard.tool_result.truncated` | `TokenGuardDiagnostics.ToolResultTruncatedInstrumentName` | Counter | `{result}` | `tokenguard.tool.name` | Every tool result stored shortened because its estimate was above the tool result limit |
 
 A prepare call that throws records no prepare measurement. A summarizer call that is cancelled by the caller records
 neither a duration nor a failure.
@@ -291,5 +292,9 @@ These are a contract. Renaming one is a breaking change:
 - activity names
 - instrument names
 - tag names
+
+Activity names, the emergency truncation event name, and instrument names are public constants on
+`TokenGuardDiagnostics`, shown next to each name in the tables above. Use them to subscribe and filter so the compiler
+checks the name.
 
 Message wording is not part of the contract. Build alerts and dashboards on event IDs and names, not on message text.
