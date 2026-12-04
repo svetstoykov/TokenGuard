@@ -13,7 +13,7 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
-        <Version>1.3.0</Version>
+        <Version>2.0.0</Version>
         <PackageId>TokenGuard.Extensions.OpenAI</PackageId>
         <Title>TokenGuard.Extensions.OpenAI</Title>
         <Authors>Svetlozar Stoykov</Authors>
@@ -26,13 +26,15 @@
         <RepositoryUrl>https://github.com/svetstoykov/TokenGuard</RepositoryUrl>
         <RepositoryType>git</RepositoryType>
         <PublishRepositoryUrl>true</PublishRepositoryUrl>
-        <PackageReleaseNotes>Requires TokenGuard.Core 1.3.0 or later, and OpenAI 2.14.0 or later. The summarizer implements Core's public ILlmSummarizer contract, so Core builds its transcript, request budget and response checks; a summarizer answer that is a refusal throws InvalidOperationException with the refusal text.
+        <PackageReleaseNotes>Requires TokenGuard.Core 2.0.0 or later, and OpenAI 2.14.0 or later. This package's own API is unchanged; its breaking changes come from TokenGuard.Core 2.0.0.
 
-Behavior changes come from TokenGuard.Core 1.3.0, with no signature changes: a recorded tool result above a token limit is stored shortened; the compaction strategy receives its budget on the estimate scale, inverted from the provider correction; pretty-printed JSON is charged for its whitespace; a tool result is masked only when its placeholder is smaller; the summarizer request is built to a token budget and its output cap is twice the target; summarizer diagnostics name the summarizer type and normalize finish reasons. Prepared views can differ from those of 1.2.0 for the same history.
+Breaking changes: ConversationContext and TieredCompactionOptions are internal, so code uses IConversationContext from IConversationContextFactory.Create(); AddConversationContext registers only IConversationContextFactory, so inject that interface instead of ConversationContextFactory; IConversationContext adds ConversationId, which other implementers of the interface must add.
 
-Known limits: one ConversationContext is for one caller at a time, and overlapping calls are detected on a best-effort basis; token estimates leave out request overhead such as tool schemas until the first provider report; with the tool result limit turned off, one tool result larger than the window cannot be fitted and the prepare returns CompactionInsufficient; the package targets net10.0 only.
+TokenGuard.Core 2.0.0 also adds IConversationContext.ConversationId and stable telemetry name constants on TokenGuardDiagnostics.
 
-Full details: https://github.com/svetstoykov/TokenGuard/blob/main/CHANGELOG.md</PackageReleaseNotes>
+Known limits: one conversation context is for one caller at a time, and overlapping calls are detected on a best-effort basis; token estimates leave out request overhead such as tool schemas until the first provider report; with the tool result limit turned off, one tool result larger than the window cannot be fitted and the prepare returns CompactionInsufficient; the package targets net10.0 only.
+
+Migration steps and full details: https://github.com/svetstoykov/TokenGuard/blob/main/CHANGELOG.md</PackageReleaseNotes>
     </PropertyGroup>
 
 </Project>
