@@ -78,6 +78,8 @@ Package projects:
 
 Workflow publishes selected `.nupkg` and matching `.snupkg`. Package version comes from selected project file.
 
+After publication, workflow creates GitHub release for tag when none exists. Release title is tag; release notes are tag's `CHANGELOG.md` section without its heading. Job fails when `CHANGELOG.md` has no section for tag. Later runs for same tag leave existing release unchanged.
+
 ## Retry Behavior
 
 Package versions on nuget.org remain immutable. Workflow uses duplicate-safe pushes, allowing same tag and package selection to be rerun after partial failure. Existing package artifacts are skipped; missing artifacts are pushed.
